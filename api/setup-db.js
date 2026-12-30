@@ -5,8 +5,16 @@
 const fs = require('fs');
 const path = require('path');
 const db = require('./_lib/db');
+const { getSession } = require('./_lib/session');
 
 module.exports = async (req, res) => {
+    const session = await getSession(req);
+    const roles = session && Array.isArray(session.roles) ? session.roles : [];
+    if (!session || !roles.includes('admin')) {
+        res.status(403).json({ error: 'solo_admin' });
+        return;
+    }
+
     if (req.method === 'GET') {
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
         res.status(200).send(`
@@ -38,6 +46,6 @@ module.exports = async (req, res) => {
         `);
     } catch (err) {
         console.error('Error en /api/setup-db:', err);
-        res.status(500).json({ error: 'fallo_migracion', detail: String(err.message || err) });
+        res.status(500).json({ error: 'fallo_migracion' });
     }
 };

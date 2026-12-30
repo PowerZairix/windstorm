@@ -3,7 +3,7 @@ const db = require('./db');
 const { parseCookies } = require('./cookies');
 
 const COOKIE_NAME = 'windstorm_session';
-const SESSION_DAYS = 7;
+const SESSION_DAYS = 1;
 
 function randomId() {
     return crypto.randomBytes(24).toString('hex');
