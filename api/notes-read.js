@@ -29,6 +29,16 @@ module.exports = async (req, res) => {
         return;
     }
 
+    const roles = Array.isArray(session.roles) ? session.roles : [];
+    const { rows } = await db.query(
+        `select id from notes where id = $1 and (audience = 'all' or audience = any($2::text[]))`,
+        [noteId, roles]
+    );
+    if (rows.length === 0) {
+        res.status(404).json({ error: 'no_existe' });
+        return;
+    }
+
     await db.query(
         `insert into note_reads (note_id, discord_id, username)
          values ($1, $2, $3)

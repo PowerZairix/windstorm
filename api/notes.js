@@ -68,6 +68,24 @@ module.exports = async (req, res) => {
             res.status(400).json({ error: 'faltan_campos' });
             return;
         }
+        if (title.length > 120 || text.length > 4000) {
+            res.status(400).json({ error: 'demasiado_largo' });
+            return;
+        }
+        const roles = Array.isArray(session.roles) ? session.roles : [];
+        if (audience !== 'all' && !roles.includes(audience) && !puedeGestionarTodo(session)) {
+            res.status(403).json({ error: 'audiencia_no_permitida' });
+            return;
+        }
+        const { rows: recientes } = await db.query(
+            `select count(*)::int as total from notes
+             where created_by_id = $1 and created_at > now() - interval '1 hour'`,
+            [session.discord_id]
+        );
+        if (recientes[0].total >= 20) {
+            res.status(429).json({ error: 'demasiadas_notas' });
+            return;
+        }
 
         const { rows } = await db.query(
             `insert into notes (title, body, audience, created_by, created_by_id)
